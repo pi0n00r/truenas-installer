@@ -21,10 +21,12 @@ def test_nextcloud_profile_changes_only_empty_ssh_options():
     assert installation_sql('', optimize_for_nextcloud=False) == ''
     db.executescript(installation_sql('', optimize_for_nextcloud=False))
     assert db.execute('SELECT ssh_options FROM services_ssh').fetchone()[0] == ''
+    assert db.execute("SELECT COUNT(*) FROM system_keyvalue WHERE key = 'genasis:nextcloud34_suggestion_offer'").fetchone()[0] == 0
 
     db.executescript(installation_sql('', optimize_for_nextcloud=True))
     assert db.execute('SELECT ssh_options FROM services_ssh').fetchone()[0] == 'StrictModes no'
     assert db.execute("SELECT value FROM system_keyvalue WHERE key = 'genasis:nextcloud_profile'").fetchone()[0] == 'true'
+    assert db.execute("SELECT value FROM system_keyvalue WHERE key = 'genasis:nextcloud34_suggestion_offer'").fetchone()[0] == 'true'
     assert db.execute('SELECT allow_nonroot FROM services_nfs').fetchone()[0] == 1
 
     db.execute("UPDATE services_ssh SET ssh_options = 'AllowUsers test'")

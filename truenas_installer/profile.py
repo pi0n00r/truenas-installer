@@ -21,4 +21,11 @@ def installation_sql(serial_sql: str, *, optimize_for_nextcloud: bool = False) -
         "INSERT OR IGNORE INTO system_keyvalue (key, value) "
         "VALUES ('genasis:nextcloud_profile', 'true');"
     )
-    return '\n'.join(part for part in (serial_sql, nextcloud_sql, profile_sql) if part)
+    # This second marker is written only by a fresh 26.2.10.1 install. Older
+    # systems may retain nextcloud_profile after an upgrade and must opt in
+    # separately before a one-time catalog suggestion is eligible.
+    offer_sql = (
+        "INSERT OR IGNORE INTO system_keyvalue (key, value) "
+        "VALUES ('genasis:nextcloud34_suggestion_offer', 'true');"
+    )
+    return '\n'.join(part for part in (serial_sql, nextcloud_sql, profile_sql, offer_sql) if part)
